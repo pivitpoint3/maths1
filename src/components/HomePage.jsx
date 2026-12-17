@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import '../styles/HomePage.css'
 import sounds from '../utils/sounds'
 
-function HomePage({ onSelectDifficulty, onParentMode }) {
+function HomePage({ onSelectDifficulty, onParentMode, onBackToLanding }) {
   const [timerEnabled, setTimerEnabled] = useState(true)
 
   const handleDifficultyClick = (level) => {
@@ -17,6 +17,9 @@ function HomePage({ onSelectDifficulty, onParentMode }) {
   return (
     <div className="home-page">
       <div className="home-container animation-slideIn">
+        <button className="back-to-landing" onClick={onBackToLanding}>
+          ← All pages
+        </button>
         <div className="header">
           <h1 className="title">🧮 Maths Master</h1>
           <p className="subtitle">Learn Maths the Fun Way!</p>
@@ -76,11 +79,6 @@ function HomePage({ onSelectDifficulty, onParentMode }) {
             <span className="parent-text">Parent Mode</span>
             <span className="parent-desc">Customize learning</span>
           </button>
-          <a className="maths-star-btn" href="/maths-star.html">
-            <span className="song-icon">⭐</span>
-            <span className="song-text">Maths Star</span>
-            <span className="song-desc">Year 4 practice game</span>
-          </a>
         </div>
 
         <div className="features">

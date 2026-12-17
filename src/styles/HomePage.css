@@ -91,7 +91,7 @@
 
 .parent-mode-section {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
   gap: 15px;
   margin-bottom: 30px;
   padding: 20px 0;
@@ -106,8 +106,7 @@
 }
 
 .parent-mode-btn,
-.song-mode-btn,
-.maths-star-btn {
+.song-mode-btn {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -137,25 +136,9 @@
   box-shadow: 0 5px 15px rgba(168, 85, 247, 0.3);
 }
 
-.maths-star-btn {
-  background: linear-gradient(135deg, #4facfe 0%, #2f6bff 100%);
-  box-shadow: 0 5px 15px rgba(47, 107, 255, 0.3);
-  text-decoration: none;
-}
-
 .song-mode-btn:hover {
   transform: translateY(-5px);
   box-shadow: 0 10px 25px rgba(168, 85, 247, 0.4);
-}
-
-.maths-star-btn:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 10px 25px rgba(47, 107, 255, 0.4);
-}
-
-.maths-star-btn:focus-visible {
-  outline: 3px solid #1f4fd1;
-  outline-offset: 3px;
 }
 
 .parent-icon,
@@ -172,6 +155,24 @@
 .song-desc {
   font-size: 0.85em;
   opacity: 0.9;
+}
+
+.back-to-landing {
+  display: block;
+  margin: 0 0 18px;
+  padding: 8px 12px;
+  border: 2px solid #dbeafe;
+  border-radius: 12px;
+  background: #f0f4ff;
+  color: #334155;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.back-to-landing:focus-visible {
+  outline: 3px solid #667eea;
+  outline-offset: 2px;
 }
 
 .difficulty-btn {

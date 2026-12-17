@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Speech Practice</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@500;700&display=swap">
+  <style>
+    :root {
+      --bg: #e9f6f4;
+      --card: #fff;
+      --ink: #12303a;
+      --mute: #4f6b73;
+      --pri: #0b7a75;
+      --on: #fff;
+      --hl: #d6336c;
+      --star: #ffc933;
+      --line: #bfe0dc;
+      --ok: #1b8a5a;
+      --no: #b4531f;
+      box-sizing: border-box;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      color-scheme: light;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0e2227;
+        --card: #16343b;
+        --ink: #eaf6f5;
+        --mute: #a4c3c8;
+        --pri: #43c6bd;
+        --on: #08262a;
+        --hl: #ff8fb3;
+        --line: #2a5159;
+        --ok: #5fd6a0;
+        --no: #ffa66b;
+        color-scheme: dark;
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0e2227;
+      --card: #16343b;
+      --ink: #eaf6f5;
+      --mute: #a4c3c8;
+      --pri: #43c6bd;
+      --on: #08262a;
+      --hl: #ff8fb3;
+      --line: #2a5159;
+      --ok: #5fd6a0;
+      --no: #ffa66b;
+      color-scheme: dark;
+    }
+
+    html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 500 18px/1.5 Nunito, ui-rounded, "Trebuchet MS", sans-serif;
+    }
+
+    main { max-width: 640px; margin: 0 auto; padding: 18px 16px 40px; }
+    h1, h2, .word { font-family: "Baloo 2", ui-rounded, "Trebuchet MS", sans-serif; margin: 0; }
+    h1 { font-size: 2rem; line-height: 1.1; }
+    h2 { font-size: 1.25rem; margin: 26px 0 10px; }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .chip { background: var(--card); border: 2px solid var(--line); border-radius: 99px; padding: 4px 14px; font-weight: 700; white-space: nowrap; }
+    .sub { color: var(--mute); margin: 4px 0 0; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+    button { font: inherit; cursor: pointer; border: 0; color: inherit; }
+    button:focus-visible, summary:focus-visible, textarea:focus-visible { outline: 4px solid var(--hl); outline-offset: 2px; }
+    .tile { background: var(--card); border: 2px solid var(--line); border-radius: 22px; padding: 14px; text-align: left; min-height: 96px; display: flex; flex-direction: column; gap: 2px; }
+    .tile b { font-family: "Baloo 2", sans-serif; font-size: 1.1rem; line-height: 1.2; }
+    .tile span { font-size: 1.8rem; }
+    .tile small { color: var(--mute); }
+    .tile:active, .btn:active, .rate button:active { transform: scale(.97); }
+    .btn { background: var(--pri); color: var(--on); font-weight: 700; border-radius: 18px; padding: 14px 22px; min-height: 56px; font-size: 1.1rem; }
+    .btn.alt { background: var(--card); color: var(--ink); border: 2px solid var(--line); }
+    .card { background: var(--card); border: 2px solid var(--line); border-radius: 28px; padding: 22px 18px; text-align: center; margin-top: 14px; }
+    .word { font-size: clamp(2.6rem, 13vw, 4.4rem); font-weight: 800; line-height: 1.1; overflow-wrap: anywhere; }
+    .word.long { font-size: clamp(1.6rem, 6vw, 2.2rem); line-height: 1.3; }
+    b { color: var(--hl); }
+    .base, .sent { color: var(--mute); margin: 6px 0 0; }
+    .sent { font-style: italic; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 16px; }
+    .tip { background: var(--bg); border-radius: 16px; padding: 10px 14px; margin-top: 16px; text-align: left; font-size: 1rem; }
+    .say { margin: 18px 0 8px; font-weight: 700; }
+    .rate { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .rate button { background: var(--bg); border: 2px solid var(--line); border-radius: 18px; padding: 10px 4px; font-weight: 700; font-size: .95rem; }
+    .rate span { display: block; font-size: 2rem; }
+    .bar { height: 12px; background: var(--line); border-radius: 9px; overflow: hidden; margin: 14px 0 0; }
+    .bar i { display: block; height: 100%; background: var(--pri); transition: width .3s; }
+    .msg { min-height: 1.6em; font-weight: 700; color: var(--ok); }
+    .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+    .opts .btn { font-size: 1.6rem; font-family: "Baloo 2", sans-serif; }
+    .opts .btn.good { background: var(--ok); color: var(--on); }
+    .opts .btn.bad { background: var(--no); color: var(--on); }
+    details { background: var(--card); border: 2px solid var(--line); border-radius: 18px; padding: 12px 16px; margin-top: 26px; font-size: 1rem; }
+    summary { cursor: pointer; font-weight: 700; }
+    details li { margin: 6px 0; }
+    textarea { width: 100%; min-height: 90px; font: inherit; border-radius: 12px; border: 2px solid var(--line); background: var(--bg); color: var(--ink); padding: 8px; }
+    .site-home { display: inline-block; margin-bottom: 12px; color: var(--pri); font-weight: 700; }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+</head>
+<body>
+  <main id="app"></main>
+  <script>
+    const $ = s => document.querySelector(s), app = $('#app');
+    const store = {
+      get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } },
+      set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+    };
+    let stars = store.get('stars', 0), mine = store.get('mine', []), st = {}, msg = '';
+    const TTS = 'speechSynthesis' in window;
+    let voice = null, tok = 0;
+    function pick() {
+      const v = speechSynthesis.getVoices();
+      voice = v.find(x => /en[-_]GB/i.test(x.lang) && /female|google|serena|kate|martha|libby|sonia/i.test(x.name))
+        || v.find(x => /en[-_]GB/i.test(x.lang))
+        || v.find(x => /^en/i.test(x.lang))
+        || null;
+    }
+    if (TTS) { pick(); speechSynthesis.onvoiceschanged = pick; }
+    const say = (t, rate) => new Promise(r => {
+      const u = new SpeechSynthesisUtterance(t);
+      u.lang = 'en-GB';
+      if (voice) u.voice = voice;
+      u.rate = rate;
+      u.onend = u.onerror = r;
+      speechSynthesis.speak(u);
+    });
+    async function hear(t) {
+      if (!TTS) return;
+      speechSynthesis.cancel();
+      const m = ++tok;
+      await say(t, .6);
+      if (m !== tok) return;
+      await new Promise(r => setTimeout(r, 400));
+      if (m !== tok) return;
+      await say(t, .9);
+    }
+    const shuf = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
+    const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    })[char]);
+    const hl = (w, g) => {
+      const safe = escapeHtml(w);
+      return g === 's'
+        ? safe.replace(/s(?!h)|c(?=[eiy])/gi, m => '<b>' + m + '</b>')
+        : g === 'e' ? safe.replace(/ed\b/g, '<b>ed</b>') : safe;
+    };
+    const SNAKE = '🐍 Snake sound: smile, keep your teeth close together, tongue tip just behind your top teeth, and blow a thin stream of air.';
+    const W = x => x.split(' ').map(w => ({ w }));
+    const E = x => x.split(';').map(r => { const [w, b, s] = r.split('|'); return { w, b, s }; });
+    const ET = E('jumped|jump|I jumped over a puddle.;helped|help|I helped my mum.;walked|walk|We walked to school.;kicked|kick|He kicked the ball.;washed|wash|I washed my hands.;looked|look|She looked at the stars.;asked|ask|I asked a question.;kissed|kiss|I kissed my nan.');
+    const ED = E('played|play|We played outside.;climbed|climb|I climbed the tree.;cleaned|clean|I cleaned my room.;called|call|Mum called me.;opened|open|I opened the door.;rained|rain|It rained all day.;showed|show|I showed my teacher.;listened|listen|I listened to music.');
+    const EI = E('wanted|want|I wanted a snack.;painted|paint|We painted a picture.;needed|need|I needed a pencil.;planted|plant|I planted a seed.;melted|melt|The ice melted.;started|start|School started at nine.;waited|wait|I waited for the bus.;lifted|lift|He lifted the box.');
+    const EN = 'Say the whole word, ending too. ';
+    const SETS = {
+      s1: { t: 'S at the start', i: '🐍', g: 's', tip: SNAKE, items: W('sun sock sit soap seven sand sea soup sofa seal') },
+      s2: { t: 'S at the end', i: '🚌', g: 's', tip: SNAKE, items: W('bus house grass mouse ice face horse dress kiss mice') },
+      s3: { t: 'S in the middle', i: '✏️', g: 's', tip: SNAKE, items: W('pencil lesson messy icing basket monster bicycle whisper dinosaur mister') },
+      s4: { t: 'S blends (st, sp, sn)', i: '⭐', g: 's', tip: SNAKE + ' Start the snake first, then add the next sound.', items: W('star spoon snake smile swim skip slide snow spider stop') },
+      s5: { t: 'S in sentences', i: '💬', g: 's', long: 1, tip: SNAKE + ' Say it slowly, then a bit faster.', items: 'The sun is up in the sky.;Sam sat on the sofa.;I see a snake in the sand.;Six seals swim in the sea.;She sells sweets at the seaside.;My sister has a big smile.;Soap makes my socks nice.;Sophie spilled soup on the sofa.'.split(';').map(w => ({ w })) },
+      e1: { t: '-ed says “t”', i: '⏰', g: 'e', tip: EN + 'Here ed is a quick “t”: jump-t.', items: ET },
+      e2: { t: '-ed says “d”', i: '🕘', g: 'e', tip: EN + 'Here ed is a quick “d”: play-d.', items: ED },
+      e3: { t: '-ed says “id”', i: '🔔', g: 'e', tip: EN + 'Here ed is an extra beat: want-id. Clap it: two claps.', items: EI },
+      e4: { t: '-ed mix-up', i: '🎲', g: 'e', tip: EN + 'Listen for the ending: t, d or id?', items: null },
+      mine: { t: 'My own words', i: '✏️', g: '', tip: 'Say it slowly, then at normal speed.', items: null }
+    };
+    const GAMES = {
+      l1: { t: 'Sea or tea?', i: '👂', g: 's', q: 'Which word did you hear?', p: 'sea|tea;sip|tip;so|toe;sue|two;bus|but;miss|mitt;race|rate;face|fate' },
+      l2: { t: 'Now or yesterday?', i: '🕰️', g: 'e', q: 'Which word did you hear?', p: 'jump|jumped;help|helped;walk|walked;want|wanted;play|played;paint|painted;kick|kicked;clean|cleaned' }
+    };
+    const GROUPS = [['The S sound', 's1 s2 s3 s4 s5'], ['-ed endings', 'e1 e2 e3 e4'], ['Listening games', 'l1 l2'], ['Words from your therapist', 'mine']];
+    const items = k => k === 'e4' ? shuf([...ET, ...ED, ...EI]).slice(0, 10) : k === 'mine' ? mine.map(w => ({ w })) : SETS[k].items;
+    function addStar() { stars++; store.set('stars', stars); }
+    function home() {
+      st = {}; msg = '';
+      const tiles = k => {
+        const s = SETS[k] || GAMES[k];
+        return `<button class="tile" data-a="go" data-k="${k}"><span>${s.i}</span><b>${s.t}</b>${k === 'mine' ? `<small>${mine.length} words</small>` : ''}</button>`;
+      };
+      app.innerHTML = `<a class="site-home" href="/">← All pages</a>
+        <div class="top"><div><h1>Speech Practice</h1><p class="sub">Listen, copy, then rate. A little every day!</p></div><div class="chip">⭐ ${stars}</div></div>
+        ${TTS ? '' : '<p class="tip">Spoken words need a browser with speech, such as Chrome, Edge or Safari.</p>'}
+        ${GROUPS.map(([n, ks]) => `<h2>${n}</h2><div class="grid">${ks.split(' ').map(tiles).join('')}</div>`).join('')}
+        <details><summary>For grown-ups: how to use this</summary><ul>
+          <li><b>Little and often.</b> Five relaxed minutes most days works better than one long session.</li>
+          <li><b>Listen first.</b> Hearing the word clearly, several times, before saying it is part of the method. Say it alongside your child.</li>
+          <li><b>Say it 3 times</b> after each listen, then let them rate themselves. Rating builds listening and self-checking skills. Stars reward effort, not perfection.</li>
+          <li><b>Go up in steps:</b> single words, then sentences. Move on only when words feel easy.</li>
+          <li><b>Gentle feedback.</b> If a word is wrong, just say it back correctly, then try again. Avoid “no, say it again”.</li>
+          <li><b>-ed endings</b> come in three sounds (t, d, id). Children often leave the ending off, so listen for the end of the word.</li>
+          <li>This page supports your child’s speech and language therapist, it doesn’t replace them. Ask which sounds, words and cues they use, and add them below.</li>
+          <li>Voices come from your device and can sound slightly robotic, so a real voice is the best model.</li>
+        </ul>
+        <p><b>Add your therapist’s words</b> (one per line):</p><textarea id="mw" aria-label="Your own words">${escapeHtml(mine.join('\n'))}</textarea>
+        <div class="row"><button class="btn alt" data-a="save">Save words</button></div></details>`;
+    }
+    function go(k) {
+      if (GAMES[k]) return game(k);
+      st = { k, q: items(k).slice(), i: 0, n: 0 };
+      st.n = st.q.length;
+      prac();
+    }
+    function prac() {
+      const s = SETS[st.k], it = st.q[st.i];
+      if (!it) return app.innerHTML = `<a class="site-home" href="/">← All pages</a><div class="card">
+        <h1>${st.n ? 'Brilliant work!' : 'No words yet'}</h1>
+        <p>${st.n ? `You practised ${st.n} words. ⭐ ${stars} stars in total.` : 'Open “For grown-ups” on the home screen and add some words.'}</p>
+        <div class="row"><button class="btn" data-a="go" data-k="${st.k}">Practise again</button><button class="btn alt" data-a="home">Home</button></div></div>`;
+      const done = st.i, tot = st.q.length;
+      app.innerHTML = `<div class="top"><button class="btn alt" data-a="home">‹ Home</button><div class="chip">⭐ ${stars}</div></div>
+        <div class="bar"><i style="width:${done / tot * 100}%"></i></div><div class="card"><div class="msg">${msg}</div>
+        <div class="word${s.long ? ' long' : ''}">${hl(it.w, s.g)}</div>
+        ${it.b ? `<p class="base">now: ${it.b} · yesterday: ${hl(it.w, 'e')}</p><p class="sent">${hl(it.s, 'e')}</p>` : ''}
+        <div class="row"><button class="btn" data-a="hear" data-t="${escapeHtml(it.w)}">👂 Listen</button>${it.s ? `<button class="btn alt" data-a="hear" data-t="${escapeHtml(it.s)}">🔊 Sentence</button>` : ''}</div>
+        <div class="tip">${s.tip}</div><p class="say">Say it 3 times. How did it sound?</p>
+        <div class="rate"><button data-a="rate" data-r="no"><span>😕</span>Not yet</button><button data-a="rate" data-r="ok"><span>🙂</span>Nearly</button><button data-a="rate" data-r="yes"><span>🌟</span>Great</button></div></div>`;
+      if (!st.quiet) hear(it.w);
+    }
+    function rate(r) {
+      addStar();
+      const it = st.q[st.i];
+      if (r === 'no' && !it.again) {
+        st.q.push({ ...it, again: 1 });
+        msg = 'Good try! We’ll come back to it.';
+      } else msg = r === 'yes' ? '⭐ Great one!' : '⭐ Nice trying!';
+      st.i++;
+      prac();
+    }
+    function game(k) {
+      const g = GAMES[k];
+      st = {
+        k, game: 1, i: 0, sc: 0,
+        q: shuf(g.p.split(';')).slice(0, 8).map(p => {
+          const a = p.split('|');
+          return { a, ans: a[Math.random() < .5 ? 0 : 1] };
+        })
+      };
+      round();
+    }
+    function round() {
+      const g = GAMES[st.k], r = st.q[st.i];
+      if (!r) {
+        addStar();
+        return app.innerHTML = `<a class="site-home" href="/">← All pages</a><div class="card">
+          <h1>You got ${st.sc} out of ${st.q.length}!</h1><p>Careful listening makes speaking easier. ⭐ ${stars} stars in total.</p>
+          <div class="row"><button class="btn" data-a="go" data-k="${st.k}">Play again</button><button class="btn alt" data-a="home">Home</button></div></div>`;
+      }
+      app.innerHTML = `<div class="top"><button class="btn alt" data-a="home">‹ Home</button><div class="chip">⭐ ${stars}</div></div>
+        <div class="bar"><i style="width:${st.i / st.q.length * 100}%"></i></div><div class="card"><h2>${g.q}</h2>
+        <div class="row"><button class="btn" data-a="hear" data-t="${r.ans}">👂 Play</button></div>
+        <div class="opts">${r.a.map(w => `<button class="btn alt" data-a="pick" data-w="${w}">${hl(w, g.g)}</button>`).join('')}</div>
+        <p class="msg" id="fb"></p></div>`;
+      hear(r.ans);
+    }
+    function pickW(b) {
+      const r = st.q[st.i], ok = b.dataset.w === r.ans;
+      if (ok) st.sc++;
+      document.querySelectorAll('.opts .btn').forEach(x => {
+        x.disabled = true;
+        if (x.dataset.w === r.ans) x.classList.add('good');
+        else if (x === b) x.classList.add('bad');
+      });
+      $('#fb').innerHTML = (ok ? '✔ Yes! ' : 'It was “' + r.ans + '”. ') + '<br><button class="btn" data-a="next" style="margin-top:10px">Next</button>';
+      if (!ok) hear(r.ans);
+    }
+    const A = {
+      go: b => go(b.dataset.k),
+      home,
+      hear: b => hear(b.dataset.t),
+      rate: b => rate(b.dataset.r),
+      pick: pickW,
+      next: () => { st.i++; round(); },
+      save: () => {
+        mine = $('#mw').value.split('\n').map(x => x.trim()).filter(Boolean).slice(0, 40);
+        store.set('mine', mine);
+        home();
+      }
+    };
+    document.addEventListener('click', e => {
+      const b = e.target.closest('[data-a]');
+      if (b && A[b.dataset.a]) A[b.dataset.a](b);
+    });
+    home();
+  </script>
+</body>
+</html>

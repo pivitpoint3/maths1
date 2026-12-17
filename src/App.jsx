@@ -1,12 +1,13 @@
 import React, { useState } from 'react'
 import './App.css'
+import LandingPage from './components/LandingPage'
 import HomePage from './components/HomePage'
 import ParentMode from './components/ParentMode'
 import QuizPage from './components/QuizPage'
 import ResultsPage from './components/ResultsPage'
 
 function App() {
-  const [currentPage, setCurrentPage] = useState('home')
+  const [currentPage, setCurrentPage] = useState('landing')
   const [difficulty, setDifficulty] = useState(null)
   const [focusSettings, setFocusSettings] = useState(null)
   const [quizResults, setQuizResults] = useState(null)
@@ -41,10 +42,14 @@ function App() {
 
   return (
     <div className="app">
+      {currentPage === 'landing' && (
+        <LandingPage onOpenMaths={() => setCurrentPage('home')} />
+      )}
       {currentPage === 'home' && (
         <HomePage 
           onSelectDifficulty={handleSelectDifficulty}
           onParentMode={() => setCurrentPage('parent')}
+          onBackToLanding={() => setCurrentPage('landing')}
         />
       )}
       {currentPage === 'parent' && (
