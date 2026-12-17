@@ -39,6 +39,15 @@ function LandingPage({ onOpenMaths }) {
             </span>
             <span className="landing-arrow" aria-hidden="true">›</span>
           </a>
+
+          <a className="landing-link brain-gym-link" href="/brain-gym.html">
+            <span className="landing-icon" aria-hidden="true">🧠</span>
+            <span className="landing-link-text">
+              <strong>Brain Gym</strong>
+              <small>Short spelling, maths, memory and reading games</small>
+            </span>
+            <span className="landing-arrow" aria-hidden="true">›</span>
+          </a>
         </nav>
       </section>
     </main>
