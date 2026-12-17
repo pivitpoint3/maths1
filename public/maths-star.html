@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Maths Star – Year 4 Practice</title>
+  <style>
+    :root {
+      --paper: #f7fbff;
+      --grid: #d3e5f8;
+      --ink: #1c2b4a;
+      --muted: #4d5c7c;
+      --blue: #2f6bff;
+      --blue-d: #1f4fd1;
+      --yellow: #ffd23f;
+      --green: #0f7a45;
+      --green-bg: #e3f6ea;
+      --orange: #8a4300;
+      --orange-bg: #fff1d6;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      color: var(--ink);
+      font-family: ui-rounded, "Arial Rounded MT Bold", "Trebuchet MS", system-ui, sans-serif;
+      background-color: var(--paper);
+      background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    .book {
+      width: 100%;
+      max-width: 580px;
+      background: #fff;
+      border: 3px solid var(--ink);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 6px 6px 0 var(--ink);
+    }
+
+    h1 { margin: 0 0 12px; font-size: 2rem; line-height: 1.15; }
+    p { font-size: 1.125rem; line-height: 1.5; margin: 0 0 16px; }
+    [hidden] { display: none !important; }
+
+    .back-link {
+      display: inline-block;
+      margin-bottom: 18px;
+      color: var(--blue-d);
+      font-weight: 700;
+    }
+
+    .top { display: flex; justify-content: space-between; font-size: 1rem; font-weight: 700; color: var(--muted); }
+    .bar { height: 12px; border: 2px solid var(--ink); border-radius: 8px; margin: 8px 0 20px; overflow: hidden; background: #fff; }
+    #fill { height: 100%; width: 0; background: var(--yellow); transition: width 0.3s; }
+    .q { font-size: clamp(2rem, 9vw, 2.75rem); font-weight: 800; margin: 0 0 18px; line-height: 1.2; overflow-wrap: anywhere; }
+    .row { display: flex; gap: 10px; margin-bottom: 12px; }
+
+    input {
+      flex: 1;
+      min-width: 0;
+      font: inherit;
+      font-size: 2rem;
+      font-weight: 800;
+      text-align: center;
+      padding: 8px;
+      border: 3px solid var(--ink);
+      border-radius: 12px;
+      background: var(--paper);
+      color: var(--ink);
+    }
+
+    .btn { font: inherit; font-size: 1.125rem; font-weight: 800; padding: 12px 20px; border-radius: 12px; border: 3px solid var(--ink); cursor: pointer; color: var(--ink); background: #fff; }
+    .btn.primary { background: var(--blue); color: #fff; border-color: var(--blue-d); }
+    .btn.primary:hover { background: var(--blue-d); }
+    .btn.ghost { background: var(--yellow); }
+    .btn.ghost:hover { filter: brightness(0.95); }
+    .btn:focus-visible, input:focus-visible, .back-link:focus-visible { outline: 4px solid var(--blue); outline-offset: 2px; }
+    .fb { font-size: 1.125rem; line-height: 1.5; border-radius: 12px; padding: 0; margin: 14px 0 0; }
+    .fb.good, .fb.warn { padding: 12px 14px; }
+    .fb.good { background: var(--green-bg); color: var(--green); border: 2px solid var(--green); }
+    .fb.warn { background: var(--orange-bg); color: var(--orange); border: 2px solid var(--orange); }
+    #next { margin-top: 14px; width: 100%; }
+    .big { font-size: 2.5rem; margin: 0 0 8px; }
+    .sr { position: absolute; left: -9999px; }
+    @media (prefers-reduced-motion: reduce) { #fill { transition: none; } }
+  </style>
+</head>
+<body>
+  <main class="book">
+    <a class="back-link" href="/">← Back to Maths Master</a>
+
+    <section id="start">
+      <h1>Maths Star ⭐</h1>
+      <p>Hi there! I’ll ask you 10 maths questions, one at a time. Take your time. If you get stuck, press <b>Help</b> and I’ll show you a trick.</p>
+      <button class="btn primary" id="go">Let’s go!</button>
+    </section>
+
+    <section id="quiz" hidden>
+      <div class="top"><span id="prog">Question 1 of 10</span><span id="stars">⭐ 0</span></div>
+      <div class="bar"><div id="fill"></div></div>
+      <p class="q" id="qtext"></p>
+      <div class="row">
+        <label class="sr" for="ans">Your answer</label>
+        <input id="ans" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off">
+        <button class="btn primary" id="check">Check</button>
+      </div>
+      <button class="btn ghost" id="help">💡 Help</button>
+      <div id="fb" class="fb" role="status" aria-live="polite"></div>
+      <button class="btn primary" id="next" hidden>Next question</button>
+    </section>
+
+    <section id="end" hidden>
+      <p class="big" id="endStars"></p>
+      <h1 id="endTitle"></h1>
+      <p id="endMsg"></p>
+      <button class="btn primary" id="again">Play again</button>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      var TOTAL = 10;
+      var level = 1, n = 0, stars = 0, clean = 0, bad = 0;
+      var q, tries, helped, done;
+      var $ = function (id) { return document.getElementById(id); };
+      var rnd = function (a, b) { return Math.floor(Math.random() * (b - a + 1)) + a; };
+      var pick = function (arr) { return arr[rnd(0, arr.length - 1)]; };
+      var multiples = function (a, c) {
+        var r = [];
+        for (var i = 1; i <= c; i++) r.push(a * i);
+        return r.join(', ');
+      };
+      var parts = function (num) {
+        var s = String(num), out = [];
+        for (var i = 0; i < s.length; i++) {
+          if (s[i] !== '0') out.push(s[i] + new Array(s.length - i).join('0'));
+        }
+        return out.join(' + ');
+      };
+
+      function makeQ() {
+        var types = level === 1 ? ['mul', 'mul', 'add', 'sub']
+          : level === 2 ? ['mul', 'div', 'add', 'sub']
+            : ['mul', 'div', 'add', 'sub', 'missing', 'frac'];
+        var t = pick(types), a, b, p;
+        var tables = level === 1 ? [2, 5, 10, 3, 4]
+          : level === 2 ? [6, 7, 8, 9, 3, 4]
+            : [6, 7, 8, 9, 11, 12];
+        var maxB = level === 3 ? 12 : 10;
+
+        if (t === 'mul') {
+          a = pick(tables); b = rnd(2, maxB); p = a * b;
+          var trick = a === 9 ? 'Trick for 9s: do ' + b + ' × 10 = ' + (b * 10) + ', then take away ' + b + '.'
+            : 'Count in ' + a + 's: ' + multiples(a, Math.min(3, b - 1)) + ', … Say ' + b + ' numbers in total. The last one is your answer.';
+          return {
+            text: a + ' × ' + b + ' = ?', answer: p,
+            hint: 'This means ' + b + ' lots of ' + a + '. Try counting in ' + a + 's.',
+            help: trick, reveal: a + ' × ' + b + ' = ' + p + '.'
+          };
+        }
+        if (t === 'div') {
+          a = pick(tables.filter(function (x) { return x > 2; })); b = rnd(2, maxB); p = a * b;
+          return {
+            text: p + ' ÷ ' + a + ' = ?', answer: b,
+            hint: 'Think: what times ' + a + ' makes ' + p + '?',
+            help: 'Count in ' + a + 's: ' + multiples(a, 3) + ', … How many numbers do you say before you reach ' + p + '?',
+            reveal: a + ' × ' + b + ' = ' + p + ', so ' + p + ' ÷ ' + a + ' = ' + b + '.'
+          };
+        }
+        if (t === 'add') {
+          if (level === 1) { a = rnd(12, 49); b = rnd(11, 45); }
+          else if (level === 2) { a = rnd(120, 480); b = rnd(110, 390); }
+          else { a = rnd(1200, 5400); b = rnd(1100, 3900); }
+          return {
+            text: a + ' + ' + b + ' = ?', answer: a + b,
+            hint: 'Add the biggest part of ' + b + ' first, then the next part.',
+            help: 'Split ' + b + ' into ' + parts(b) + '. Start at ' + a + ' and add one part at a time.',
+            reveal: a + ' + ' + b + ' = ' + (a + b) + '.'
+          };
+        }
+        if (t === 'sub') {
+          if (level === 1) { a = rnd(25, 60); b = rnd(6, a - 8); }
+          else if (level === 2) { a = rnd(300, 900); b = rnd(110, a - 60); }
+          else { a = rnd(2500, 6000); b = rnd(1100, a - 300); }
+          return {
+            text: a + ' − ' + b + ' = ?', answer: a - b,
+            hint: 'Take it away in steps, biggest part first.',
+            help: 'Split ' + b + ' into ' + parts(b) + '. Start at ' + a + ' and take away one part at a time.',
+            reveal: a + ' − ' + b + ' = ' + (a - b) + '.'
+          };
+        }
+        if (t === 'missing') {
+          a = pick([3, 4, 6, 7, 8, 9]); b = rnd(3, 10); p = a * b;
+          return {
+            text: '? × ' + a + ' = ' + p, answer: b,
+            hint: 'Which number times ' + a + ' gives ' + p + '?',
+            help: 'Try the opposite: ' + p + ' ÷ ' + a + '. Count in ' + a + 's: ' + multiples(a, 3) + ', …',
+            reveal: b + ' × ' + a + ' = ' + p + '.'
+          };
+        }
+        var d = pick([2, 4, 5, 10]); var w = d * rnd(2, 10);
+        return {
+          text: 'What is 1/' + d + ' of ' + w + '?', answer: w / d,
+          hint: 'Finding 1/' + d + ' means dividing by ' + d + '.',
+          help: 'Share ' + w + ' into ' + d + ' equal groups. How many are in each group?',
+          reveal: '1/' + d + ' of ' + w + ' = ' + (w / d) + '.'
+        };
+      }
+
+      var praise = ['Brilliant! 🎉', 'Well done! 🌟', 'You got it! 👏', 'Great thinking! 💪', 'Spot on! ✅'];
+
+      function show(msg, cls) {
+        var f = $('fb');
+        f.className = 'fb ' + cls;
+        f.textContent = msg;
+      }
+
+      function newQuestion() {
+        q = makeQ(); tries = 0; helped = false; done = false;
+        $('qtext').textContent = q.text;
+        $('ans').value = ''; $('ans').disabled = false;
+        $('fb').className = 'fb'; $('fb').textContent = '';
+        $('next').hidden = true; $('check').hidden = false; $('help').hidden = false;
+        $('prog').textContent = 'Question ' + (n + 1) + ' of ' + TOTAL;
+        $('fill').style.width = (n / TOTAL * 100) + '%';
+        $('ans').focus();
+      }
+
+      function finishQuestion(correct) {
+        done = true;
+        if (correct && !helped && tries === 0) {
+          clean++; bad = 0;
+          if (clean >= 2 && level < 3) { level++; clean = 0; }
+        } else {
+          clean = 0; bad++;
+          if (bad >= 2 && level > 1) { level--; bad = 0; }
+        }
+        n++;
+        $('fill').style.width = (n / TOTAL * 100) + '%';
+        $('ans').disabled = true; $('check').hidden = true; $('help').hidden = true;
+        $('next').textContent = n >= TOTAL ? 'See my stars' : 'Next question';
+        $('next').hidden = false; $('next').focus();
+      }
+
+      function checkAnswer() {
+        if (done) return;
+        var v = $('ans').value.replace(/[,\s]/g, '');
+        if (v === '' || isNaN(v)) { show('Type a number in the box first 😊', 'warn'); return; }
+        if (Number(v) === q.answer) {
+          stars++; $('stars').textContent = '⭐ ' + stars;
+          show(pick(praise), 'good');
+          finishQuestion(true);
+        } else {
+          tries++;
+          if (tries === 1) { show('Not quite. Have another go! 💪 Hint: ' + q.hint, 'warn'); }
+          else if (tries === 2) { helped = true; show('Nearly there! Here’s a trick: ' + q.help, 'warn'); }
+          else {
+            show('That’s okay, this one was tricky. ' + q.reveal + ' Let’s try another!', 'warn');
+            finishQuestion(false);
+            return;
+          }
+          $('ans').select();
+        }
+      }
+
+      function showEnd() {
+        $('quiz').hidden = true; $('end').hidden = false;
+        $('endStars').textContent = '⭐'.repeat(Math.max(stars, 1));
+        $('endTitle').textContent = stars >= 8 ? 'Amazing work!' : stars >= 5 ? 'Great job!' : 'Well done for trying!';
+        $('endMsg').textContent = 'You got ' + stars + ' out of ' + TOTAL + ' right. ' +
+          (stars >= 8 ? 'You’re a maths star!' : 'Every go makes your brain stronger. Want to try again?');
+      }
+
+      function startGame() {
+        level = 1; n = 0; stars = 0; clean = 0; bad = 0;
+        $('stars').textContent = '⭐ 0';
+        $('start').hidden = true; $('end').hidden = true; $('quiz').hidden = false;
+        newQuestion();
+      }
+
+      $('go').onclick = startGame;
+      $('again').onclick = startGame;
+      $('check').onclick = checkAnswer;
+      $('ans').addEventListener('keydown', function (e) { if (e.key === 'Enter') checkAnswer(); });
+      $('help').onclick = function () {
+        if (done) return;
+        helped = true;
+        show('💡 Trick: ' + q.help, 'warn');
+        $('ans').focus();
+      };
+      $('next').onclick = function () { if (n >= TOTAL) showEnd(); else newQuestion(); };
+    })();
+  </script>
+</body>
+</html>

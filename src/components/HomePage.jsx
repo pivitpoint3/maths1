@@ -76,6 +76,11 @@ function HomePage({ onSelectDifficulty, onParentMode }) {
             <span className="parent-text">Parent Mode</span>
             <span className="parent-desc">Customize learning</span>
           </button>
+          <a className="maths-star-btn" href="/maths-star.html">
+            <span className="song-icon">⭐</span>
+            <span className="song-text">Maths Star</span>
+            <span className="song-desc">Year 4 practice game</span>
+          </a>
         </div>
 
         <div className="features">
